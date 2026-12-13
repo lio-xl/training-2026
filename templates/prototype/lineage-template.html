@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{MODULE_NAME}} - 流程与原型血缘图</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #f8f9fa; padding: 16px; }
+        h1 { text-align: center; font-size: 18px; color: #1a1a2e; margin-bottom: 4px; }
+        .subtitle { text-align: center; font-size: 11px; color: #888; margin-bottom: 16px; }
+        .flow-wrapper { position: relative; overflow: auto; background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+        .node-thumbnail { position: absolute; width: 100px; height: 68px; object-fit: cover; border: 2px solid #4fc3f7; border-radius: 4px; cursor: zoom-in; transition: transform 0.2s, box-shadow 0.2s; z-index: 10; background: #fff; }
+        .node-thumbnail:hover { transform: scale(2.2); box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 100; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.92); z-index: 1000; justify-content: center; align-items: center; cursor: zoom-out; flex-direction: column; gap: 12px; }
+        .modal-overlay.active { display: flex; }
+        .modal-overlay img { max-width: 92vw; max-height: 85vh; border-radius: 8px; }
+        .modal-title { color: #fff; font-size: 13px; background: rgba(0,0,0,0.7); padding: 6px 16px; border-radius: 20px; }
+        .legend { display: flex; gap: 16px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #555; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+        .legend-dot.asis { background: #F5F5F5; border: 2px solid #999; }
+        .legend-dot.new { background: #D5E8D4; border: 2px solid #82B366; }
+        .legend-dot.enhance { background: #FFE6CC; border: 2px solid #D79B00; }
+        .legend-dot.thumb { background: #e3f2fd; border: 2px solid #4fc3f7; }
+    </style>
+</head>
+<body>
+
+<h1>{{MODULE_NAME}} - 流程与原型血缘图</h1>
+<p class="subtitle">缩略图挂在流程节点下方 | 悬停放大预览 | 点击全屏查看</p>
+
+<div class="legend">
+    <div class="legend-item"><div class="legend-dot asis"></div>As-is</div>
+    <div class="legend-item"><div class="legend-dot new"></div>To-be 新增</div>
+    <div class="legend-item"><div class="legend-dot enhance"></div>To-be 优化</div>
+    <div class="legend-item"><div class="legend-dot thumb"></div>有原型图</div>
+</div>
+
+<div class="flow-wrapper" id="flowWrapper">
+    <pre class="mermaid">
+{{MERMAID_CONTENT}}
+    </pre>
+</div>
+
+<!-- 放大弹窗 -->
+<div class="modal-overlay" id="modal" onclick="closeModal()">
+    <div class="modal-title" id="modalTitle"></div>
+    <img id="modalImg" src="">
+</div>
+
+<script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: false, nodeSpacing: 20, rankSpacing: 50 } });
+
+    // 节点ID → 原型图映射（由 Skill 自动生成）
+    const nodeImageMap = {
+        {{NODE_IMAGE_MAP}}
+    };
+
+    function openModal(img) {
+        const modal = document.getElementById('modal');
+        document.getElementById('modalImg').src = img.src;
+        document.getElementById('modalImg').style.display = '';
+        document.getElementById('modalTitle').textContent = img.getAttribute('data-title') || '';
+        const modalIframe = document.getElementById('modalIframe');
+        if (modalIframe) { modalIframe.style.display = 'none'; modalIframe.src = ''; }
+        modal.classList.add('active');
+    }
+    function closeModal() {
+        document.getElementById('modal').classList.remove('active');
+        document.getElementById('modalImg').style.display = '';
+        const modalIframe = document.getElementById('modalIframe');
+        if (modalIframe) { modalIframe.style.display = 'none'; modalIframe.src = ''; }
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // Mermaid 渲染完成后，在对应节点下方插入缩略图
+    setTimeout(() => {
+        const wrapper = document.getElementById('flowWrapper');
+        const svg = wrapper.querySelector('svg');
+        if (!svg) return;
+        wrapper.style.position = 'relative';
+
+        Object.entries(nodeImageMap).forEach(([nodeId, imgInfo]) => {
+            let nodeEl = svg.querySelector(`[id*="flowchart-${nodeId}-"]`);
+            if (!nodeEl) nodeEl = svg.querySelector(`[id*="${nodeId}"]`);
+            if (!nodeEl) return;
+
+            const rect = nodeEl.getBoundingClientRect();
+            const wrapperRect = wrapper.getBoundingClientRect();
+            const left = (rect.left - wrapperRect.left + rect.width / 2 - 50 + wrapper.scrollLeft) + 'px';
+            const top = (rect.bottom - wrapperRect.top + 6 + wrapper.scrollTop) + 'px';
+
+            if (imgInfo.type === 'iframe') {
+                const container = document.createElement('div');
+                container.style.cssText = `position:absolute;left:${left};top:${top};width:100px;height:68px;overflow:hidden;border:2px solid #4fc3f7;border-radius:4px;cursor:zoom-in;z-index:10;background:#fff;`;
+                container.onmouseenter = () => { container.style.transform = 'scale(2.2)'; container.style.zIndex = '100'; container.style.boxShadow = '0 8px 24px rgba(0,0,0,0.4)'; };
+                container.onmouseleave = () => { container.style.transform = ''; container.style.zIndex = '10'; container.style.boxShadow = ''; };
+                container.onclick = () => {
+                    const modal = document.getElementById('modal');
+                    document.getElementById('modalImg').style.display = 'none';
+                    let modalIframe = document.getElementById('modalIframe');
+                    if (!modalIframe) {
+                        modalIframe = document.createElement('iframe');
+                        modalIframe.id = 'modalIframe';
+                        modalIframe.style.cssText = 'width:375px;height:812px;border:none;border-radius:8px;background:#fff;';
+                        modal.appendChild(modalIframe);
+                    }
+                    modalIframe.src = imgInfo.src;
+                    modalIframe.style.display = 'block';
+                    document.getElementById('modalTitle').textContent = imgInfo.title;
+                    modal.classList.add('active');
+                };
+                const iframe = document.createElement('iframe');
+                iframe.src = imgInfo.src;
+                iframe.style.cssText = 'width:375px;height:812px;border:none;transform:scale(0.267);transform-origin:top left;pointer-events:none;';
+                container.appendChild(iframe);
+                wrapper.appendChild(container);
+            } else {
+                const img = document.createElement('img');
+                img.className = 'node-thumbnail';
+                img.src = imgInfo.src;
+                img.setAttribute('data-title', imgInfo.title);
+                img.onclick = () => openModal(img);
+                img.style.left = left;
+                img.style.top = top;
+                wrapper.appendChild(img);
+            }
+        });
+    }, 2500);
+</script>
+
+</body>
+</html>
