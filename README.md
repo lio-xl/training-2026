@@ -14,6 +14,7 @@
 | `weekly/` | 周报 `YYYY-Www.md` |
 | `tests/` | 测试用例、实际结果、参考答案 |
 | `.ba/` | 分派日志 |
+| `tools/check_doc.py` | 检查产出文件的 frontmatter 和来源摘录：`python tools/check_doc.py <文件>` |
 
 工作规则（编号、状态、溯源、异常）见平台里的 skill `ba-conventions`。
 
