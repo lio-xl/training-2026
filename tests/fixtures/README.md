@@ -13,3 +13,5 @@ cp -r tests/fixtures/projects/. projects/
 | `projects/order-refund/leads.md` | 同上 |
 
 夹具只能由人更新，agent 不修改这里的文件。
+
+修改记录：2026-12-14，Squad 由 7 个成员合并为 3 个，A-003 的执行者由 `@兜底` 改为 `@文档`。
