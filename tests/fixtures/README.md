@@ -6,12 +6,17 @@
 cp -r tests/fixtures/projects/. projects/
 ```
 
+夹具代表的状态：**12-07、12-08 两次会议已确认归档，12-09 会议尚未整理**（12-09 留给测试 T1）。
+
 | 文件 | 来源 |
 |---|---|
 | `projects/order-refund/meetings/2026-12-07_01.md` | 第一轮 @纪要 产出，BA 于 2026-12-13 确认归档 |
-| `projects/order-refund/todos.md` | 同上 |
-| `projects/order-refund/leads.md` | 同上 |
+| `projects/order-refund/meetings/2026-12-08_01.md` | 为演示“我要做”补充的 BA 与运营的会议，BA 确认后加入 |
+| `projects/order-refund/todos.md` | A-001 到 A-003 来自 12-07；A-004、A-005 来自 12-08，负责人为 BA |
+| `projects/order-refund/leads.md` | R-001，12-08 补充了说明 |
 
 夹具只能由人更新，agent 不修改这里的文件。
 
-修改记录：2026-12-14，Squad 由 7 个成员合并为 3 个，A-003 的执行者由 `@兜底` 改为 `@文档`。
+修改记录：
+- 2026-12-14：Squad 由 7 个成员合并为 3 个，A-003 的执行者由 `@兜底` 改为 `@文档`。
+- 2026-12-14：新增 12-08 会议及 A-004、A-005（负责人 BA），用于每日汇报的“我要做”一栏。
